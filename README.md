@@ -7,6 +7,7 @@ Własna agencja kosmiczna: gra 3D w przeglądarce. Prowadzisz firmę, projektuje
 ## Co nowego
 
 - **Graj ze znajomymi.** Zakładasz pokój na kod, do 8 firm. Widzisz rakiety i stacje innych na mapie, w locie i przez teleskop, możesz polecieć na ich stację. Działa na stronie, w trybie prawdziwego czasu.
+- **Medale.** 12 kamieni milowych w zakładce Odkrycia. W pokoju widać, która firma zdobyła każdy pierwsza.
 - **Prawdziwy czas ×1.** Osobna firma, w której zegar idzie jak na biurku. Lot trwa dalej także po zamknięciu gry.
 - **Centrum obserwacji.** Taras z teleskopem i lornetą. Oglądasz Księżyc w prawdziwej fazie, szukasz kraterów, planet i własnej stacji.
 - **Wnętrze stacji.** Po zadokowaniu wchodzisz do środka i pływasz w nieważkości przez moduły. W kopule oglądasz Ziemię i robisz zdjęcia, a w laboratorium trzy eksperymenty: płomień, kulę wody i kryształ.
@@ -34,7 +35,8 @@ Zapis na koncie działa tylko w wersji uruchamianej w Claude. Poza nią gra zapi
 - `js/gfx.js`, `view.js`, `models.js`, `fx.js`, `ground.js`, `terrain.js`, `bake.js`: grafika
 - `js/hq.js`, `flight.js`, `map.js`, `eva.js`, `audio.js`, `main.js`: baza, lot, mapa, spacery, dźwięk, start
 - `js/skyinfo.js`, `obs.js`: niebo i centrum obserwacji
-- `js/net.js`, `serwer/`, `netlify/functions/`: wspólna gra. Na serwer trafia nazwa firmy, kolor, znak, liczba startów i położenie statków, bez imienia założyciela. Wpisy nieużywane przez dwa tygodnie są usuwane.
+- `js/medals.js`: medale
+- `js/net.js`, `serwer/`, `netlify/functions/`: wspólna gra. Na serwer trafia nazwa firmy, kolor, znak, liczba startów, daty medali i położenie statków, bez imienia założyciela. Wpisy nieużywane przez dwa tygodnie są usuwane.
 - `netlify.toml`, `zbuduj.mjs`, `package.json`: publikacja na Netlify
 - `tex/`: mapy planet i Księżyca (zdjęcia sond Clementine i LRO, USGS i NASA)
 
@@ -65,6 +67,7 @@ node play.js ekran-obserwatorium.js
 node play.js ekran-prawdziwy-czas.js
 node play.js ekran-prawdziwy-ksiezyc.js
 node play.js ekran-multiplayer.js
+node play.js ekran-medale.js
 node play.js ekran-stery-na-stacji.js 900 600
 CZ=3 node play.js ekran-wnetrze-stacji.js
 node play.js ekran-dokowanie.js 400 800

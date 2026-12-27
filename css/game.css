@@ -93,3 +93,4 @@ body:not(.simple) #stp,body:not(.simple) #tFb,.simple:not(.man) #ball{display:no
 /* plakietka Netlify w prawym dolnym rogu: przyciski stoją nad nią */
 body.nlb{--sb:calc(56px + env(safe-area-inset-bottom,0px))}
 body.nlb #pan{padding-bottom:var(--sb)}body.nlb #body{padding-bottom:20px}body.nlb #opan{border-bottom:var(--sb) solid transparent;padding-bottom:18px}
+.med{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.med>div{display:flex;gap:10px;align-items:flex-start}.med svg{flex:none}.med p{margin:0}.med b,.med span{display:block}.med span{font-size:14px;color:var(--mu)}.med .off b{color:var(--mu)}
