@@ -18,7 +18,7 @@
 <div id="dlg" hidden></div>
 <script>
 {
-  const L = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 'js/phys.js', 'js/data.js', 'js/sim.js', 'js/station.js', 'js/inside.js', 'js/terrain.js', 'js/base.js', 'js/bake.js', 'js/gfx.js', 'js/models.js', 'js/interior.js', 'js/fx.js', 'js/world.js', 'js/ground.js', 'js/view.js', 'js/company.js', 'js/map.js', 'js/eva.js', 'js/audio.js', 'js/hq.js', 'js/flight.js', 'js/main.js'];
+  const L = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 'js/phys.js', 'js/data.js', 'js/sim.js', 'js/station.js', 'js/inside.js', 'js/terrain.js', 'js/base.js', 'js/bake.js', 'js/gfx.js', 'js/models.js', 'js/interior.js', 'js/fx.js', 'js/world.js', 'js/ground.js', 'js/view.js', 'js/company.js', 'js/map.js', 'js/eva.js', 'js/audio.js', 'js/hq.js', 'js/skyinfo.js', 'js/obs.js', 'js/flight.js', 'js/main.js'];
   const tx = document.getElementById('loadTx'), bar = document.getElementById('loadBar'); let i = 0;
   window.loadStep = (t, k) => { tx.textContent = t; bar.style.width = Math.round(k * 100) + '%'; };
   const next = () => { if (i >= L.length) return; const s = document.createElement('script'); s.src = L[i]; s.onload = () => { i++; loadStep(i < 2 ? 'Wczytuję silnik 3D' : 'Wczytuję fizykę lotu i modele', i / L.length * .5); next(); }; s.onerror = () => { tx.textContent = 'Nie udało się wczytać gry. Sprawdź internet i odśwież stronę.'; }; document.head.append(s); };

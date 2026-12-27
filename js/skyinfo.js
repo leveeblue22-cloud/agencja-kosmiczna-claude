@@ -1,0 +1,36 @@
+// Niebo nad obserwatorium: miejsca na Ziemi, wysokość ciał nad horyzontem, fazy, nazwy na Księżycu. Działa też w Node.
+(function (G) {
+'use strict';
+const P = G.PH || require('./phys.js'); const { V, B, DEG, clamp } = P, SI = {};
+SI.SITES = [
+  { id: 'cypel', n: 'Cypel Atlantycki (kosmodrom)', lat: 28.53, lon: -80.61, tz: 'America/New_York' }, { id: 'palma', n: 'La Palma, Wyspy Kanaryjskie', lat: 28.76, lon: -17.89, tz: 'Atlantic/Canary' }, { id: 'bieszczady', n: 'Bieszczady, Polska', lat: 49.14, lon: 22.58, tz: 'Europe/Warsaw' },
+  { id: 'atakama', n: 'Pustynia Atakama, Chile', lat: -24.63, lon: -70.4, tz: 'America/Santiago' }, { id: 'hawaje', n: 'Mauna Kea, Hawaje', lat: 19.82, lon: -155.47, tz: 'Pacific/Honolulu' }, { id: 'rpa', n: 'Sutherland, RPA', lat: -32.38, lon: 20.81, tz: 'Africa/Johannesburg' }, { id: 'australia', n: 'Siding Spring, Australia', lat: -31.27, lon: 149.07, tz: 'Australia/Sydney' }];
+// osie obserwatora: wschód, góra, południe i położenie względem środka Ziemi
+SI.axes = (s, t) => { const f = P.frame(B.earth, t), U = P.fromFix(f, P.llDir(s.lat * DEG, s.lon * DEG)), E = V.norm(V.cross(B.earth.pole, U)); return { E, U, S: V.cross(E, U), r: V.mul(U, B.earth.R + 9) }; };
+// wektor od obserwatora do ciała
+SI.vec = (id, A, t) => { const q = B[id].parent === B.earth ? P.bodyRel(B[id], t).r : V.sub(P.bodyAbs(B[id], t).r, P.bodyAbs(B.earth, t).r); return V.sub(q, A.r); };
+const altOf = (v, A) => Math.asin(clamp(V.dot(v, A.U) / V.len(v), -1, 1)) / DEG; SI.altOf = altOf;
+SI.alt = (id, s, t) => { const A = SI.axes(s, t); return altOf(SI.vec(id, A, t), A); };
+// oświetlona część tarczy 0..1 i czy Księżyca przybywa
+SI.phase = (id, t) => { const e = P.bodyAbs(B.earth, t).r, m = P.bodyAbs(B[id], t).r, a = V.ang(V.sub(e, m), V.mul(m, -1)); let up = 0; if (id === 'moon') { const f = V.sub(m, e), s = V.mul(e, -1); up = V.dot(V.cross(s, f), B.earth.pole) > 0 ? 1 : 0; } return { k: (1 + Math.cos(a)) / 2, up }; };
+SI.phaseN = p => p.k < .03 ? 'nów' : p.k > .97 ? 'pełnia' : Math.abs(p.k - .5) < .07 ? (p.up ? 'pierwsza kwadra' : 'ostatnia kwadra') : p.k < .5 ? (p.up ? 'rosnący sierp' : 'malejący sierp') : p.up ? 'prawie pełny, przybywa' : 'prawie pełny, ubywa';
+// czy to dobra chwila na oglądanie: ciemno, a Księżyc wysoko
+SI.good = (s, t, min) => { const A = SI.axes(s, t); return altOf(SI.vec('sun', A, t), A) < -7 && altOf(SI.vec('moon', A, t), A) > (min || 22) && SI.phase('moon', t).k > .06; };
+SI.nextGood = (s, t0) => { for (let i = 0; i < 6 * 24 * 32; i++) { const t = t0 + i * 600; if (SI.good(s, t)) return t; } return t0; };
+// wschód albo zachód: najbliższa chwila, gdy ciało przekroczy 5 stopni
+SI.nextUp = (id, s, t0) => { for (let i = 1; i < 6 * 48; i++) if (SI.alt(id, s, t0 + i * 600) > 5) return t0 + i * 600; return 0; };
+// gdzie teraz najlepiej widać Księżyc
+SI.best = t => { let b = SI.SITES[0], q = -1e9; for (const s of SI.SITES) { const m = SI.alt('moon', s, t), d = SI.alt('sun', s, t), k = Math.min(m, 45) - clamp(d + 9, 0, 14) * 3 + (s === SI.SITES[0] ? 3 : 0); if (k > q) { q = k; b = s; } } return b; };
+// nazwa, szerokość, długość, średnica km, opis
+const F = (n, la, lo, d, tx, k) => ({ n, la, lo, d, tx, k: k || 'krater' });
+SI.MOON = [
+  F('Morze Spokoju', 8.5, 31.4, 873, 'Tu w 1969 roku pierwszy raz stanął człowiek.', 'morze'), F('Morze Jasności', 28, 17.5, 707, 'Okrągła równina zastygłej lawy.', 'morze'), F('Morze Deszczów', 32.8, -15.6, 1146, 'Ślad po uderzeniu planetoidy sprzed prawie 4 miliardów lat.', 'morze'), F('Morze Przesileń', 17, 59.1, 556, 'Samotna ciemna plama, widoczna nawet gołym okiem.', 'morze'), F('Morze Nektaru', -15.2, 35.5, 340, 'Jedna z najstarszych nizin Księżyca.', 'morze'), F('Morze Chmur', -21.3, -16.6, 715, 'Lawa zalała tu wiele starych kraterów.', 'morze'), F('Morze Wilgoci', -24.4, -38.6, 389, 'Mała, okrągła równina na południowym zachodzie.', 'morze'), F('Ocean Burz', 18.4, -57.4, 2592, 'Największa ciemna równina na Księżycu.', 'morze'), F('Zatoka Tęczy', 44.1, -31.5, 236, 'Połowa krateru zalana lawą, otoczona górami.', 'morze'),
+  F('Tycho', -43.3, -11.4, 85, 'Młody krater. Jego jasne promienie sięgają przez pół tarczy.'), F('Kopernik', 9.6, -20.1, 93, 'Nazwany na cześć Mikołaja Kopernika. Ściany opadają tarasami na 3,8 km.'), F('Kepler', 8.1, -38, 32, 'Mały, ale bardzo jasny.'), F('Arystarch', 23.7, -47.4, 40, 'Najjaśniejsze miejsce na widocznej stronie Księżyca.'), F('Platon', 51.6, -9.4, 101, 'Gładkie, ciemne dno zalane lawą.'), F('Clavius', -58.4, -14.4, 225, 'Ogromny. W środku ma łuk coraz mniejszych kraterów.'), F('Ptolemeusz', -9.2, -1.8, 153, 'Leży prawie na środku tarczy.'), F('Alfons', -13.4, -2.8, 119, 'W 1965 roku rozbiła się tu sonda Ranger 9, która robiła zdjęcia do końca.'), F('Teofil', -11.4, 26.4, 100, 'Ma w środku górę o czterech szczytach.'), F('Langrenus', -8.9, 60.9, 132, 'Wielki krater przy samym brzegu tarczy.'), F('Petavius', -25.3, 60.4, 177, 'Przez dno biegnie długa, prosta szczelina.'), F('Grimaldi', -5.2, -68.6, 173, 'Bardzo ciemne dno przy zachodnim brzegu.'), F('Gassendi', -17.5, -39.9, 110, 'Dno pocięte siecią szczelin.'), F('Archimedes', 29.7, -4, 83, 'Zalany lawą prawie po brzegi.'), F('Arystoteles', 50.2, 17.4, 87, 'Szerokie ściany z tarasami.'), F('Posejdonios', 31.8, 29.9, 95, 'W środku wije się wyschnięte koryto lawy.'), F('Schickard', -44.4, -54.6, 206, 'Dno w jasne i ciemne pasy.'), F('Heweliusz', 2.2, -67.6, 106, 'Nazwany na cześć Jana Heweliusza, astronoma z Gdańska, który rysował mapy Księżyca.'), F('Proklos', 16.1, 46.8, 28, 'Rzuca jasne promienie tylko w trzy strony.'),
+  F('Apeniny Księżycowe', 18.9, -3.7, 600, 'Łańcuch gór wysokich na 5 km.', 'góry'), F('Dolina Alpejska', 49, 3.2, 166, 'Prosty rów przecinający góry.', 'dolina'), F('Prosta Ściana', -21.8, -7.8, 114, 'Uskok długi na ponad 100 km. Rano rzuca cień jak nóż.', 'uskok'),
+  F('Lądowisko Apollo 11', .674, 23.473, 6, 'Neil Armstrong i Buzz Aldrin, lipiec 1969. Samego lądownika z Ziemi nie widać, jest za mały.', 'lądowisko'), F('Lądowisko Apollo 15', 26.13, 3.63, 6, 'Pierwsza jazda łazikiem po Księżycu, 1971.', 'lądowisko'), F('Lądowisko Apollo 17', 20.19, 30.77, 6, 'Ostatni ludzie na Księżycu, grudzień 1972.', 'lądowisko')];
+SI.PLN = { moon: 'Księżyc', mercury: 'Merkury', venus: 'Wenus', mars: 'Mars', jupiter: 'Jowisz', saturn: 'Saturn', uranus: 'Uran', neptune: 'Neptun' };
+SI.PTX = { venus: 'Wenus ma fazy, tak jak Księżyc.', mars: 'Czerwona tarcza. Najlepiej widać ją, gdy Mars jest blisko Ziemi.', jupiter: 'Pasy chmur i cztery księżyce, które odkrył Galileusz.', saturn: 'Pierścienie widać już przy powiększeniu 40×.', mercury: 'Mała tarcza blisko Słońca, nisko nad horyzontem.', uranus: 'Zielonkawa kropka, 2,9 miliarda kilometrów stąd.', neptune: 'Niebieska kropka na skraju Układu Słonecznego.' };
+// punkt na Księżycu -> wektor od środka Ziemi; lit = wysokość Słońca nad tym miejscem
+SI.spot = (f, t) => { const m = P.frame(B.moon, t), d = P.fromFix(m, P.llDir(f.la * DEG, f.lo * DEG)), r = P.bodyRel(B.moon, t).r, s = V.norm(V.mul(P.bodyAbs(B.moon, t).r, -1)); return { r: V.mad(r, d, B.moon.R), d, lit: Math.asin(clamp(V.dot(d, s), -1, 1)) / DEG }; };
+G.SI = SI; if (typeof module !== 'undefined') module.exports = SI;
+})(typeof window !== 'undefined' ? window : globalThis);
