@@ -83,3 +83,6 @@ body:not(.simple) #stp,body:not(.simple) #tFb,.simple:not(.man) #ball{display:no
 @media(max-height:560px) and (min-width:761px){#octl{width:260px;padding:8px 12px}}
 .obt{text-align:left;display:grid;gap:4px;padding:14px;align-content:center}.obt b{font:600 21px/1.05 "Barlow Condensed",sans-serif}.obt span{font-size:14px;color:var(--mu)}
 .okular #toasts>:not(:last-child){display:none}
+
+/* prawdziwy czas */
+#lag{position:absolute;left:50%;top:38%;transform:translateX(-50%);background:var(--p);border-radius:10px;padding:14px 20px;font-size:18px;font-weight:600;text-align:center;width:max-content;max-width:calc(100% - 32px)}.real #warp button{display:none}

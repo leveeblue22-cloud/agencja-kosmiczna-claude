@@ -18,8 +18,8 @@ let last = 0, err = 0; function loop(t) { requestAnimationFrame(loop); if (!last
 // instalacja na komputerze i zapis w chmurze
 let inst = null; HQ.oninst = () => { const d = $('#inst'); if (d) d.innerHTML = inst ? '<button data-a="install" style="width:100%">Zainstaluj na komputerze</button>' : ''; }; const dr = HQ.draw; HQ.draw = k => { dr(k); HQ.oninst(); };
 (async () => { try { const d = window.claude && claude.use && await claude.use('desktop'); if (d && d.install && await d.install.state() === 'available') { inst = d.install; HQ.oninst(); } } catch (e) { } })();
-const go = data => { if (data && data.s && !CO.read()) { CO.S = data.s; } step('Gotowe', 1); HQ.title(); HQ.snap = 1; HQ.scene(1); requestAnimationFrame(loop); setTimeout(() => $('#load').remove(), 250);
-  CO.cloudInit((r, ready) => { const l = CO.S || CO.read(); if (r && (!l || r.ts > (l.ts || 0) + 60000) && HQ.mode === 'title') { try { localStorage.setItem('kosmos.zapis.1', JSON.stringify(r)); } catch (e) { } HQ.neu = 0; HQ.title(); HQ.toast('Wczytany nowszy zapis z Twojego konta'); } ready(); }); };
+const go = data => { if (data && data.s && !CO.read(data.s.real)) CO.put(data.s); step('Gotowe', 1); HQ.title(); HQ.snap = 1; HQ.scene(1); requestAnimationFrame(loop); setTimeout(() => $('#load').remove(), 250);
+  CO.cloudInit((r, ready) => { let n = 0; if (HQ.mode === 'title') for (const x of r) { const l = x && CO.read(x.real); if (x && (!l || x.ts > (l.ts || 0) + 60000)) { CO.put(x); n = 1; } } if (n) { HQ.neu = 0; HQ.title(); HQ.toast('Wczytany nowszy zapis z Twojego konta'); } ready(); }); };
 const hot = window.claude && claude.hot; if (hot && hot.snapshot) hot.snapshot(() => { if (FLY.w) FLY.keep(); return { s: CO.S }; });
 const t0 = performance.now(), wait = () => { const k = GFX.loaded / Math.max(1, GFX.asked); step('Wczytuję mapy Ziemi i Księżyca', .5 + .45 * (k || 0)); if (GFX.loaded >= GFX.asked || performance.now() - t0 > 25000) { if (hot && hot.ready) hot.ready(go); else go(hot && hot.data); } else setTimeout(wait, 80); }; wait();
 })();

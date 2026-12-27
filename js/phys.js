@@ -259,8 +259,8 @@ plan.correct = function (st, k, rpH, tArr) {
 plan.trimPe = function (st, h) { const o = elems(st.b.mu, st.r, st.v), rp = st.b.R + h, dt = 300, s = kepler(st.b.mu, st.r, st.v, dt), u = V.norm(s.r), lat = V.norm(V.mad(s.v, u, -V.dot(s.v, u))); let lo = -V.dot(s.v, lat), hi = 4000; const f = x => elems(st.b.mu, s.r, V.mad(s.v, lat, x)).rp - rp; for (let i = 0; i < 70; i++) { const m = (lo + hi) / 2; if (f(m) > 0) hi = m; else lo = m; } return { t: st.t + dt, dv: V.mul(lat, (lo + hi) / 2), name: 'Korekta perycentrum' }; };
 
 // Okno startowe: chwila (w ciągu 24 h) i azymut, by płaszczyzna orbity zawierała kierunek d
-function launchWindow(site, t0, d) {
-  const E = B.earth, D = V.norm(d); let best = null; for (let i = 0; i < 1440; i++) { const t = t0 + i * 60, f = frame(E, t), r = fromFix(f, llDir(site.lat, site.lon)), n = V.norm(V.cross(r, D)); const N = V.dot(n, E.pole) < 0 ? V.mul(n, -1) : n; const inc = Math.acos(clamp(V.dot(N, E.pole), -1, 1)), h = V.cross(N, r), e = V.cross(E.pole, r), east = V.norm(e), north = V.cross(r, east), az = Math.atan2(V.dot(h, east), V.dot(h, north)); if (inc > 1.75) continue; const c = inc + i * 2e-5 + (az > 2.45 || az < .5 ? 2 : 0); if (!best || c < best.c) best = { t, az, inc, c, N }; }
+function launchWindow(site, t0, d, tw) {
+  const E = B.earth, D = V.norm(d); let best = null; for (let i = 0; i < 1440; i++) { const t = t0 + i * 60, f = frame(E, t), r = fromFix(f, llDir(site.lat, site.lon)), n = V.norm(V.cross(r, D)); const N = V.dot(n, E.pole) < 0 ? V.mul(n, -1) : n; const inc = Math.acos(clamp(V.dot(N, E.pole), -1, 1)), h = V.cross(N, r), e = V.cross(E.pole, r), east = V.norm(e), north = V.cross(r, east), az = Math.atan2(V.dot(h, east), V.dot(h, north)); if (inc > 1.75) continue; const c = inc + i * (tw || 2e-5) + (az > 2.45 || az < .5 ? 2 : 0); if (!best || c < best.c) best = { t, az, inc, c, N }; }
   return best;
 }
 const site = { lat: 28.56 * DEG, lon: -80.58 * DEG, name: 'Cypel Atlantycki' };
