@@ -2,15 +2,20 @@
 
 Własna agencja kosmiczna: gra 3D w przeglądarce. Prowadzisz firmę, projektujesz rakiety, budujesz stację kosmiczną i bazę na Księżycu, dokujesz, lecisz na Marsa i dalej.
 
+**Zagraj: https://agencja-kosmiczna.netlify.app**
+
 ## Co nowego
 
+- **Graj ze znajomymi.** Zakładasz pokój na kod, do 8 firm. Widzisz rakiety i stacje innych na mapie, w locie i przez teleskop, możesz polecieć na ich stację. Działa na stronie, w trybie prawdziwego czasu.
+- **Prawdziwy czas ×1.** Osobna firma, w której zegar idzie jak na biurku. Lot trwa dalej także po zamknięciu gry.
+- **Centrum obserwacji.** Taras z teleskopem i lornetą. Oglądasz Księżyc w prawdziwej fazie, szukasz kraterów, planet i własnej stacji.
 - **Wnętrze stacji.** Po zadokowaniu wchodzisz do środka i pływasz w nieważkości przez moduły. W kopule oglądasz Ziemię i robisz zdjęcia, a w laboratorium trzy eksperymenty: płomień, kulę wody i kryształ.
 - **Baza na Księżycu.** Lądowniki przywożą dom, wieże słoneczne, wytwórnię paliwa i szklarnię. Załoga wchodzi do bazy pieszo, mieszka w niej, jeździ łazikiem i zwozi lód z zacienionych dołków.
 - **Oglądaj całą podróż.** Przycisk przed startem i w „Więcej”. Lot nie przeskakuje, tylko płynie z filmową kamerą.
 
 ## Uruchomienie
 
-Gra to zwykłe pliki, bez budowania. W tym folderze uruchom:
+Gra to zwykłe pliki, bez budowania (oprócz wspólnej gry, która potrzebuje serwera Netlify). W tym folderze uruchom:
 
 ```
 python3 -m http.server 8000
@@ -28,7 +33,10 @@ Zapis na koncie działa tylko w wersji uruchamianej w Claude. Poza nią gra zapi
 - `js/data.js`, `company.js`: silniki, ładunki, badania, kontrakty, firma
 - `js/gfx.js`, `view.js`, `models.js`, `fx.js`, `ground.js`, `terrain.js`, `bake.js`: grafika
 - `js/hq.js`, `flight.js`, `map.js`, `eva.js`, `audio.js`, `main.js`: baza, lot, mapa, spacery, dźwięk, start
-- `tex/`: mapy planet
+- `js/skyinfo.js`, `obs.js`: niebo i centrum obserwacji
+- `js/net.js`, `serwer/`, `netlify/functions/`: wspólna gra. Na serwer trafia nazwa firmy, kolor, znak, liczba startów i położenie statków, bez imienia założyciela. Wpisy nieużywane przez dwa tygodnie są usuwane.
+- `netlify.toml`, `zbuduj.mjs`, `package.json`: publikacja na Netlify
+- `tex/`: mapy planet i Księżyca (zdjęcia sond Clementine i LRO, USGS i NASA)
 
 ## Testy
 
@@ -37,6 +45,8 @@ Bez przeglądarki, w folderze `testy`:
 ```
 node kontrakty.js -q alt100 leo1 moonwalk
 node stacja.js 1
+node niebo.js
+node pokoje.mjs
 node wnetrze-stacji.js
 node zaplon-w-kosmosie.js
 node ladowanie-w-bazie.js bhab 0 0
@@ -51,6 +61,10 @@ W przeglądarce (najpierw `npm install`), zrzuty trafiają do `testy/zrzuty`:
 node play.js ekran-ksiezyc.js
 node play.js ekran-zaloga-w-bazie.js
 node play.js ekran-podroz.js
+node play.js ekran-obserwatorium.js
+node play.js ekran-prawdziwy-czas.js
+node play.js ekran-prawdziwy-ksiezyc.js
+node play.js ekran-multiplayer.js
 node play.js ekran-stery-na-stacji.js 900 600
 CZ=3 node play.js ekran-wnetrze-stacji.js
 node play.js ekran-dokowanie.js 400 800

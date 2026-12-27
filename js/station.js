@@ -25,9 +25,9 @@ function pose(sta, v) { const s = sta.at(v.t), q = sta.port(v.dk.p); v.f = V.mul
 
 // --- spotkanie na orbicie ---
 // pierwszy impuls: orbita transferowa kończąca się 250 m od stacji
-function rdv(st, sta) {
+function rdv(st, sta, real) {
   const b = st.b, el = P.elems(b.mu, st.r, st.v); if (el.e > .3) return null; const T = el.T, s0 = sta.at(st.t), Ts = P.elems(b.mu, s0.r, s0.v).T, Tm = (T + Ts) / 2, off = V.mul(sta.f, 250); let best = null;
-  const go = (dt, tof) => { const s = P.kepler(b.mu, st.r, st.v, dt), g = sta.at(st.t + dt + tof), L = P.lambert(b.mu, s.r, V.add(g.r, off), tof, el.W); if (!L) return null; const d1 = V.sub(L.v1, s.v), d2 = V.sub(g.v, L.v2); const e = P.elems(b.mu, s.r, L.v1); if (e.rp < b.R + 140e3 || e.e > .4) return null; return { dt, tof, d1, d2, c: V.len(d1) + V.len(d2) + dt / T * 1.5 }; };
+  const go = (dt, tof) => { const s = P.kepler(b.mu, st.r, st.v, dt), g = sta.at(st.t + dt + tof), L = P.lambert(b.mu, s.r, V.add(g.r, off), tof, el.W); if (!L) return null; const d1 = V.sub(L.v1, s.v), d2 = V.sub(g.v, L.v2); const e = P.elems(b.mu, s.r, L.v1); if (e.rp < b.R + 140e3 || e.e > .4) return null; return { dt, tof, d1, d2, c: V.len(d1) + V.len(d2) + dt / T * (real ? 14 : 1.5) }; };
   const turn = Math.abs(T - Ts) > 12 ? Math.min(40, Math.ceil(1.1 * Ts / Math.abs(T - Ts)) + 1) : 3;
   for (let i = 0; i <= turn * 40; i++) { const dt = 90 + i * T / 40, s = P.kepler(b.mu, st.r, st.v, dt); for (const f of [.3, .4, .45, .55, .62, .8]) { const tof = Tm * f, g = sta.at(st.t + dt + tof); let a = Math.atan2(V.dot(V.cross(s.r, g.r), el.W), V.dot(s.r, g.r)); if (a < 0) a += P.TAU; if (Math.abs(a / P.TAU - f) > .07) continue; const q = go(dt, tof); if (q && (!best || q.c < best.c)) best = q; } }
   if (!best) return null; let a = T / 40, c = Tm * .04; for (let n = 0; n < 40; n++) { let im = 0; for (const [x, y] of [[a, 0], [-a, 0], [0, c], [0, -c]]) { if (best.dt + x < 60) continue; if (Math.abs((best.tof + y) / Tm - .5) < .03) continue; const q = go(best.dt + x, best.tof + y); if (q && q.c < best.c) { best = q; im = 1; } } if (!im) { a /= 2; c /= 2; } }

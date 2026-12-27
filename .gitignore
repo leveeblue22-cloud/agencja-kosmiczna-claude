@@ -2,3 +2,5 @@ node_modules/
 testy/zrzuty/
 .env
 .env.*
+dist/
+.netlify/

@@ -1,0 +1,23 @@
+// Pokoje multiplayer. store = magazyn Netlify Blobs albo jego zamiennik w teście.
+// Zapisujemy tylko nazwę firmy, kolor, znak i położenie statków. Nic o osobie, która gra.
+import { createHash, randomInt } from 'node:crypto';
+const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', MAX = 8, OLD = 14 * 864e5;
+const num = (x, m) => typeof x === 'number' && Number.isFinite(x) && Math.abs(x) <= (m || 1e14) ? x : null;
+const vec = (a, m) => Array.isArray(a) && a.length === 3 && a.every(x => num(x, m) !== null) ? a : null;
+const word = (x, n) => typeof x === 'string' && /^[a-z0-9]+$/i.test(x) && x.length <= n ? x : '';
+const txt = (x, n) => String(x || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, '').trim().slice(0, n);
+const craft = c => { if (!c || typeof c !== 'object') return null; const r = vec(c.r), v = vec(c.v, 1e7), f = vec(c.f, 2), s = vec(c.s, 2), t = num(c.t), k = word(c.k, 12), b = word(c.b, 10); if (!r || !v || !f || !s || t === null || !k || !b) return null; return { i: num(c.i) || 0, k, b, r, v, f, s, t, l: c.l === 'pad' ? 'pad' : c.l ? 1 : 0, dk: c.dk ? 1 : 0, on: c.on ? 1 : 0, w: num(c.w) || 0 }; };
+const station = q => { if (!q || typeof q !== 'object') return null; const r = vec(q.r), v = vec(q.v, 1e7), f = vec(q.f, 2), s = vec(q.s, 2), t = num(q.t); if (!r || !v || !f || !s || t === null || !Array.isArray(q.mods)) return null; const mods = q.mods.slice(0, 5).map(m => ({ id: word(m && m.id, 10), p: num(m && m.p, 5) || 0 })).filter(m => ['mcore', 'mlab', 'mhab'].includes(m.id)); return mods.length ? { r, v, f, s, t, mods } : null; };
+export function clean(p) { p = p && typeof p === 'object' ? p : {}; return { n: txt(p.n, 14) || 'Bez nazwy', col: /^#[0-9a-f]{6}$/i.test(p.col) ? p.col : '#e2542c', logo: Math.max(0, Math.min(3, Math.floor(num(p.logo) || 0))), c: (Array.isArray(p.c) ? p.c : []).slice(0, 5).map(craft).filter(Boolean), sta: station(p.sta), st: { n: num(p.st && p.st.n, 1e6) || 0, moon: p.st && p.st.moon ? 1 : 0, obs: num(p.st && p.st.obs, 1e3) || 0 }, msg: p.msg && num(p.msg.k, 20) !== null ? { k: Math.floor(p.msg.k), at: num(p.msg.at, 1e14) || 0 } : null }; }
+export const pid = id => createHash('sha256').update('gracz:' + id).digest('hex').slice(0, 10);
+const J = (o, s) => Response.json(o, { status: s || 200, headers: { 'cache-control': 'no-store' } });
+export async function handle(req, store) {
+  if (req.method !== 'POST') return J({ e: 'metoda' }, 405); const raw = await req.text(); if (raw.length > 9000) return J({ e: 'za duże' }, 413); let q; try { q = JSON.parse(raw); } catch (e) { return J({ e: 'format' }, 400); } if (!q || typeof q !== 'object') return J({ e: 'format' }, 400);
+  if (q.a === 'new') { for (let k = 0; k < 8; k++) { let c = ''; for (let i = 0; i < 6; i++) c += ABC[randomInt(ABC.length)]; const r = await store.setJSON(c + '/pokoj', { at: Date.now() }, { onlyIfNew: true }); if (r.modified) return J({ c, now: Date.now() }); } return J({ e: 'spróbuj jeszcze raz' }, 503); }
+  const c = String(q.c || '').toUpperCase(); if (!/^[A-Z]{6}$/.test(c) || typeof q.id !== 'string' || !/^[a-z0-9]{16,40}$/.test(q.id)) return J({ e: 'format' }, 400); const me = pid(q.id);
+  if (q.a === 'bye') { await store.delete(c + '/g/' + me); return J({ ok: 1 }); } if (q.a !== 'sync') return J({ e: 'format' }, 400);
+  const [room, L] = await Promise.all([store.get(c + '/pokoj', { type: 'json' }), store.list({ prefix: c + '/g/' })]); if (!room) return J({ e: 'brak' }, 404); const keys = L.blobs.map(b => b.key).filter(k => k !== c + '/g/' + me); if (keys.length >= MAX && !L.blobs.some(b => b.key === c + '/g/' + me)) return J({ e: 'pełny' }, 409);
+  const [got] = await Promise.all([Promise.all(keys.slice(0, MAX).map(k => store.get(k, { type: 'json' }).then(p => p && Object.assign(p, { id: k.split('/')[2] })))), store.setJSON(c + '/g/' + me, Object.assign(clean(q.p), { at: Date.now() }))]);
+  const now = Date.now(); return J({ now, p: got.filter(p => p && now - p.at < OLD) }); }
+// raz na dobę: usuwa graczy i pokoje nieużywane od dwóch tygodni
+export async function tidy(store) { const { blobs } = await store.list(), now = Date.now(), live = new Set(), rooms = []; let n = 0; for (const b of blobs) { const [c, k] = b.key.split('/'); if (k === 'pokoj') { rooms.push(c); continue; } const p = await store.get(b.key, { type: 'json' }); if (p && now - p.at < OLD) live.add(c); else { await store.delete(b.key); n++; } } for (const c of rooms) if (!live.has(c)) { const r = await store.get(c + '/pokoj', { type: 'json' }); if (r && now - r.at > OLD) { await store.delete(c + '/pokoj'); n++; } } return n; }

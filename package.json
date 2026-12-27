@@ -1,0 +1,6 @@
+{
+  "name": "agencja-kosmiczna",
+  "private": true,
+  "scripts": { "build": "node zbuduj.mjs" },
+  "dependencies": { "@netlify/blobs": "^11.1.0", "@netlify/functions": "^7.1.0" }
+}
