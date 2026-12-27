@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Własna agencja kosmiczna</title>
+<meta name="claude:search" content="Realistyczna gra 3D po polsku o prowadzeniu własnej firmy kosmicznej: symulator lotu i menedżer w jednym. Gracz projektuje rakiety, podpisuje kontrakty, prowadzi badania, startuje, wchodzi na orbitę i leci do Księżyca, Marsa i dalej. Buduje własną stację kosmiczną i dokuje do niej ręcznie albo z autopilotem. Może sam usiąść w kokpicie, wyjść w otwartą przestrzeń i chodzić po innych światach. Prawdziwa skala i mechanika orbitalna, podobnie jak w Kerbal Space Program.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<canvas id="c" aria-label="Widok 3D"></canvas>
+<canvas id="map" hidden aria-label="Mapa orbit"></canvas>
+<div id="load"><div><h1>Przygotowuję kosmodrom</h1><p id="loadTx">Wczytuję silnik 3D</p><div class="bar"><i id="loadBar"></i></div></div></div>
+<div id="ui"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="dlg" hidden></div>
+<script>
+{
+  const L = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 'js/phys.js', 'js/data.js', 'js/sim.js', 'js/station.js', 'js/terrain.js', 'js/bake.js', 'js/gfx.js', 'js/models.js', 'js/fx.js', 'js/world.js', 'js/ground.js', 'js/view.js', 'js/company.js', 'js/map.js', 'js/eva.js', 'js/audio.js', 'js/hq.js', 'js/flight.js', 'js/main.js'];
+  const tx = document.getElementById('loadTx'), bar = document.getElementById('loadBar'); let i = 0;
+  window.loadStep = (t, k) => { tx.textContent = t; bar.style.width = Math.round(k * 100) + '%'; };
+  const next = () => { if (i >= L.length) return; const s = document.createElement('script'); s.src = L[i]; s.onload = () => { i++; loadStep(i < 2 ? 'Wczytuję silnik 3D' : 'Wczytuję fizykę lotu i modele', i / L.length * .5); next(); }; s.onerror = () => { tx.textContent = 'Nie udało się wczytać gry. Sprawdź internet i odśwież stronę.'; }; document.head.append(s); };
+  next();
+}
+</script>
+</body>
+</html>

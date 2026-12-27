@@ -1,0 +1,4 @@
+node_modules/
+testy/zrzuty/
+.env
+.env.*

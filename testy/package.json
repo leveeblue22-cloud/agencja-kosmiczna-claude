@@ -1,0 +1,8 @@
+{
+  "name": "testy-agencji-kosmicznej",
+  "private": true,
+  "dependencies": {
+    "playwright": "^1.40.0",
+    "three": "0.160.0"
+  }
+}
