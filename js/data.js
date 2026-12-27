@@ -30,6 +30,10 @@ const PAY = {
   mcore: { n: 'Moduł główny stacji', kind: 'mod', core: 1, m: 9200, prop: 900, fuel: 'stor', F: 9000, I: 310, d: 4.1, len: 9, c: 48, fair: 1, tech: 'stacja', tx: 'Serce stacji: zasilanie, łazienka, sterowanie i sześć portów.' },
   mlab: { n: 'Moduł laboratorium', kind: 'mod', m: 7800, prop: 1100, fuel: 'stor', F: 12000, I: 310, d: 4, len: 7, c: 38, fair: 1, tech: 'stacja', tx: 'Sam dolatuje do stacji i dokuje. Co miesiąc daje dane.' },
   mhab: { n: 'Moduł z kopułą widokową', kind: 'mod', m: 7200, prop: 1100, fuel: 'stor', F: 12000, I: 310, d: 4, len: 6.4, c: 42, fair: 1, tech: 'stacja', tx: 'Kabiny dla gości i siedem okien na Ziemię. Co miesiąc zarabia.' },
+  bhab: { n: 'Dom księżycowy', kind: 'cargo', m: 12000, prop: 21000, fuel: 'stor', F: 112000, I: 324, d: 5, len: 8.6, c: 85, fair: 1, legs: 1, tech: 'baza', tx: 'Mieszkanie dla czterech osób, śluza i łazik dla załogi. Od niego zaczyna się baza.' },
+  bpow: { n: 'Wieże słoneczne', kind: 'cargo', m: 11000, prop: 21000, fuel: 'stor', F: 112000, I: 324, d: 5, len: 8.6, c: 60, fair: 1, legs: 1, tech: 'baza', tx: 'Wysokie panele łapią niskie Słońce, a akumulatory wystarczają na dwutygodniową noc.' },
+  bice: { n: 'Wytwórnia paliwa', kind: 'cargo', m: 12000, prop: 21000, fuel: 'stor', F: 112000, I: 324, d: 5, len: 8.6, c: 90, fair: 1, legs: 1, tech: 'baza', tx: 'Topi lód i rozdziela wodę na wodór i tlen. Co miesiąc sprzedaje paliwo.' },
+  bgrn: { n: 'Szklarnia', kind: 'cargo', m: 11500, prop: 21000, fuel: 'stor', F: 112000, I: 324, d: 5, len: 8.6, c: 70, fair: 1, legs: 1, tech: 'baza', tx: 'Świeże warzywa i tlen. Co miesiąc daje dane.' },
   selena: { n: 'Lądownik Selena', kind: 'selena', m: 5600, sm: 0, prop: 27500, fuel: 'stor', F: 112000, I: 324, d: 4.4, len: 9.5, c: 95, crew: 2, shield: 1, chute: 1, legs: 1, les: 1, sci: 1, tech: 'selena', tx: 'Dwie osoby lądują na Księżycu i wracają prosto na Ziemię.' },
   perun: { n: 'Statek Perun', kind: 'ship', m: 74000, prop: 760000, fuel: 'meth', F: 9.6e6, I: 374, F0: 6.4e6, I0: 330, eng: 6, d: 9, len: 50, c: 85, crew: 8, shield: 1, legs: 1, sci: 1, tech: 'perun', reuse: .92, min: .06, tx: 'Górny stopień i statek w jednym. Tankuje na orbicie, ląduje na Marsie i wraca.' }
 };
@@ -47,6 +51,7 @@ const TECH = [
   { id: 'eva', n: 'Skafander kosmiczny', c: 25, s: 60, d: 60, x: 3, y: 0, req: ['kapsula'], tx: 'Spacer w próżni i chodzenie po innych światach.' },
   { id: 'goliat', n: 'Rakieta superciężka', c: 120, s: 90, d: 150, x: 3, y: 1, req: ['wodor'], tx: 'Silnik Goliat i pięćsettonowe rakiety boczne.' },
   { id: 'selena', n: 'Lądownik Selena', c: 140, s: 130, d: 180, x: 4, y: 0, req: ['eva', 'ladownik'], tx: 'Załogowe lądowanie na Księżycu.' },
+  { id: 'baza', n: 'Baza księżycowa', c: 160, s: 140, d: 150, x: 5, y: 0, req: ['selena'], tx: 'Moduły mieszkalne, ciągnik do ich ustawiania i lądowanie na wskazanej płycie.' },
   { id: 'metan', n: 'Silnik Orkan', c: 150, s: 150, d: 180, x: 4, y: 1, req: ['goliat', 'reuse'], tx: 'Metan da się wytworzyć na Marsie.' },
   { id: 'atom', n: 'Napęd jądrowy', c: 260, s: 260, d: 240, x: 5, y: 2, req: ['metan', 'ladownik'], tx: 'Do planet zewnętrznych w rozsądnym czasie.' },
   { id: 'perun', n: 'Statek Perun', c: 350, s: 240, d: 270, x: 5, y: 1, req: ['metan', 'kapsula'], tx: 'W pełni wielokrotny statek z tankowaniem na orbicie.' }
@@ -85,6 +90,13 @@ const JOBS = [
   J('marsland', 'Łazik na Marsie', 'Przetrwaj wejście w atmosferę i wyląduj.', 'lander', 130, 220, 45, 180, { k: 'land', b: 'mars' }, { req: ['mland', 'marsorb'], dest: 'mars' }),
   J('jup', 'Wielka Czerwona Plama', 'Przeleć obok Jowisza bliżej niż 2 mln km.', 'probe', 110, 200, 40, 220, { k: 'near', b: 'jupiter', h: 2e9 }, { req: ['marsorb'], dest: 'jupiter' }),
   J('moonwalk', 'Człowiek na Księżycu', 'Wyląduj z załogą, wyjdź na powierzchnię i wróć na Ziemię.', 'selena', 320, 500, 100, 300, { k: 'crewret', b: 'moon', land: 1 }, { req: ['crew1', 'mland'], tech: 'selena', dest: 'moon' }),
+  J('bcore', 'Dom na Księżycu', 'Postaw pierwszy moduł bazy przy biegunie południowym. Autopilot wyląduje w wyznaczonym miejscu.', 'bhab', 250, 330, 60, 120, { k: 'base', b: 'moon' }, { req: ['moonwalk'], place: 'base', dest: 'moon' }),
+  J('bpower', 'Prąd na długą noc', 'Dostarcz wieże słoneczne. Bez nich załoga może zostać tylko 10 dni.', 'bpow', 230, 270, 25, 50, { k: 'base', b: 'moon' }, { req: ['bcore'], place: 'base', dest: 'moon' }),
+  J('bcrew', 'Pierwsi mieszkańcy', 'Wyląduj przy bazie, przejdź do niej pieszo, wejdź do środka i wróć z załogą na Ziemię.', 'selena', 290, 430, 90, 220, { k: 'crewret', b: 'moon', land: 1, base: 1 }, { req: ['bcore'], place: 'base', dest: 'moon' }),
+  J('bwater', 'Lód z wiecznego cienia', 'Pojedź łazikiem do zacienionego dołka, nabierz lodu, oddaj go w bazie i wróć na Ziemię.', 'selena', 290, 450, 60, 260, { k: 'crewret', b: 'moon', land: 1, base: 1, ice: 1 }, { req: ['bcrew'], place: 'base', dest: 'moon' }),
+  J('bfuel', 'Paliwo z Księżyca', 'Dołącz wytwórnię, która zamienia lód w wodór i tlen.', 'bice', 250, 330, 40, 80, { k: 'base', b: 'moon' }, { req: ['bwater'], place: 'base', dest: 'moon' }),
+  J('bgarden', 'Ogród na Księżycu', 'Dołącz szklarnię. Załoga będzie miała świeże jedzenie.', 'bgrn', 230, 290, 30, 90, { k: 'base', b: 'moon' }, { req: ['bcrew'], place: 'base', dest: 'moon' }),
+  J('brot', 'Zmiana w bazie', 'Zawieź do bazy nową załogę i wróć z nią na Ziemię.', 'selena', 260, 400, 15, 60, { k: 'crewret', b: 'moon', land: 1, base: 1 }, { req: ['bcrew'], rep2: 1, place: 'base', dest: 'moon' }),
   J('sat', 'Władca pierścieni', 'Doleć do Saturna.', 'probe', 150, 260, 50, 300, { k: 'near', b: 'saturn', h: 3e9 }, { req: ['jup'], dest: 'saturn' }),
   J('titan', 'Lądowanie na Tytanie', 'Opuść lądownik przez pomarańczowe chmury.', 'lander', 220, 380, 60, 400, { k: 'land', b: 'titan' }, { req: ['sat'], dest: 'saturn' }),
   J('marswalk', 'Człowiek na Marsie', 'Postaw stopę na Marsie i wróć do domu.', 'perun', 700, 1500, 300, 800, { k: 'crewret', b: 'mars', land: 1 }, { req: ['moonwalk', 'marsland'], tech: 'perun', dest: 'mars' })

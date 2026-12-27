@@ -14,7 +14,17 @@ const T = {
   moon: { a: [420, 60, 2.2], cr: 1, s: 11 }, mercury: { a: [500, 70, 2.5], cr: 1, s: 23 }, mars: { a: [380, 45, 1.6], cr: .55, s: 37, dun: 1 }, venus: { a: [300, 60, 1.2], cr: .1, s: 41 }, io: { a: [300, 40, 1.5], cr: 0, s: 51 },
   europa: { a: [40, 22, 1.4], cr: .06, s: 61, rid: 1 }, ganymede: { a: [160, 50, 2], cr: .5, s: 71, rid: .5 }, callisto: { a: [180, 60, 2.4], cr: 1, s: 81 }, titan: { a: [120, 30, .8], cr: .05, s: 91, dun: 1.6 }, enceladus: { a: [90, 40, 2], cr: .25, s: 101, rid: .6 }, triton: { a: [120, 40, 1.6], cr: .1, s: 111, rid: .5 }
 };
-function height(b, d, lod) { // d: kierunek jednostkowy w układzie ciała; lod: rozmiar szczegółu w metrach
+// osie lokalne (wschód, południe) w układzie ciała; układ ciała jest lewoskrętny, stąd kolejność iloczynów
+const { V } = P; function axes(d) { let E = V.cross(d, [0, 1, 0]); E = V.len(E) < .01 ? [1, 0, 0] : V.norm(E); return { E, S: V.cross(d, E) }; }
+// plac pod bazę na Księżycu: wyrównany grunt i zacienione dołki z lodem [x, z, promień]
+const sd = P.llDir(-76.25 * P.DEG, -1 * P.DEG), SITE = Object.assign({ d: sd, pits: [[-190, -330, 24], [330, -300, 20], [-420, 180, 28], [90, 520, 22]] }, axes(sd)), MR = P.B.moon.R; let H0 = null;
+const near = (d, l) => V.dot(d, sd) > 1 - l * l / (2 * MR * MR);
+function height(b, d, lod) {
+  if (b.id !== 'moon' || !near(d, 1400)) return height0(b, d, lod); if (H0 === null) H0 = height0(b, sd, 60);
+  const q = V.mul(V.sub(d, sd), MR), x = V.dot(q, SITE.E), z = V.dot(q, SITE.S), r = Math.hypot(x, z), sm = (a, c, v) => { v = Math.min(1, Math.max(0, (v - a) / (c - a))); return v * v * (3 - 2 * v); }, k = sm(230, 900, r); let h = height0(b, d, lod); h = H0 + (h - H0) * (.02 + .98 * k);
+  for (const p of SITE.pits) { const u = Math.hypot(x - p[0], z - p[1]) / p[2]; if (u < 2.2) h += p[2] * (u < 1 ? .3 * (u * u - 1) + .05 : .05 * Math.exp(-(u - 1) * 4)); } return h;
+}
+function height0(b, d, lod) { // d: kierunek jednostkowy w układzie ciała; lod: rozmiar szczegółu w metrach
   const c = T[b.id]; if (!c) return 0; const R = b.R, x = d[0] * R, y = d[1] * R, z = d[2] * R, s = c.s; lod = lod || .5;
   let h = c.a[0] * fbm(x / 6e4, y / 6e4, z / 6e4, lod > 4000 ? 3 : 5, s); if (lod < 3000) h += c.a[1] * fbm(x / 3500, y / 3500, z / 3500, lod > 200 ? 3 : 5, s + 9); if (lod < 40) h += c.a[2] * fbm(x / 45, y / 45, z / 45, lod < 2 ? 5 : 3, s + 19);
   if (c.cr) { let q = 0; for (const f of [26000, 7000, 1900, 420, 90, 21]) { if (f < lod * 4) break; q += crat(x / f, y / f, z / f, f > 5000 ? .5 : f > 300 ? .42 : .5, s + 31 + (f | 0) % 97) * f; } h += q * c.cr; }
@@ -23,6 +33,6 @@ function height(b, d, lod) { // d: kierunek jednostkowy w układzie ciała; lod:
   return h;
 }
 S.terrain = height;
-const API = { height, vn, fbm, hsh, T };
+const API = { height, vn, fbm, hsh, T, axes, SITE, near };
 G.TER = API; if (typeof module !== 'undefined') module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

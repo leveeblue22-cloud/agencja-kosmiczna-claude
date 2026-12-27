@@ -176,6 +176,7 @@ const AP = {
   },
   // lądowanie na silnikach (Księżyc, Mars, statek)
   land(v, dt) {
+    if (v.ap.tg) { AP.landAt(v, dt); return; }
     const a = v.ap, b = v.b, vs = v.vsurf(), sp = V.len(vs), u = V.norm(v.r), ret = V.mul(vs, -1 / (sp || 1)), p = v.pay, vd = V.dot(vs, u); a.ph = a.ph || 2; let dir = ret;
     if (v.st.length > 1 && v.hg < 60e3 && v.cur.prop <= 0) drop(v);
     if (a.ph === 2) {
