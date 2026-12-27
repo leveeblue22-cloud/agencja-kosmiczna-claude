@@ -63,3 +63,9 @@ body:not(.simple) #stp,body:not(.simple) #tFb,.simple:not(.man) #ball{display:no
 #act .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#act .two>button:only-child{grid-column:1/-1}
 #fly .bar{margin-top:8px;height:6px}#fly .bar i{background:var(--ac)}
 @media (max-width:760px){#tel .v b{font-size:18px!important;letter-spacing:-.2px}#tel{padding-left:6px;padding-right:6px}}
+
+/* wnętrze stacji */
+#exp{left:calc(12px + var(--sl));top:calc(76px + var(--st));width:min(330px,calc(100% - 24px));padding:14px 16px 16px;border-radius:12px;background:rgba(16,18,22,.82);display:grid;gap:10px}#exp[hidden]{display:none}#exp h3,#exp p{margin:0}#exp p{font-size:16px;line-height:1.4}#exp .gau{position:relative;height:26px;border-radius:6px;background:#30343a;overflow:hidden}#exp .gau u{position:absolute;top:0;bottom:0;background:#4c8f5a}#exp .gau i{position:absolute;top:0;bottom:0;width:5px;margin-left:-2px;background:#fff}#exp .r{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;font-size:14px}#exp .bar i.bad{background:#d8553f}
+#fsh{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none!important}#fsh.go{animation:fsh .45s ease-out}@keyframes fsh{from{opacity:.75}to{opacity:0}}
+.ins #stp,.ins #logb,.ins #tel{display:none}.exo #joyb{left:50%;transform:translateX(-50%);grid-auto-flow:column}.exo #joyb button{min-width:150px;min-height:64px;font-size:19px;background:var(--p2,#2b2f36)}.ins #joyb button small{display:block;font-size:13px;opacity:.75}
+@media(max-width:760px){#exp{left:12px;right:12px;width:auto;top:calc(112px + var(--st));padding:10px 12px 12px;gap:8px}.exo #joyb{right:auto}.exo #joyb button{min-width:128px}.exo #act{bottom:calc(104px + var(--sb))!important}#exp p{font-size:15px}.ins #joyb{bottom:calc(24px + var(--sb))}.ins #act{max-height:34%}}

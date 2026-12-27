@@ -33,6 +33,9 @@ CO.newBase = q => { const s = st(), f = P.V.norm(P.V.cross(q.r, q.v)); s.base = 
 CO.addMod = (id, p) => { const s = st(); s.base.mods.push({ id, p }); CO.say(`Stacja ma nowy moduł: ${D.PAY[id].n}`, 'ok'); };
 CO.stInc = () => { const b = st().base; if (!b) return { m: 0, s: 0 }; const n = k => b.mods.filter(m => m.id === k).length; return { m: n('mhab') * 3.5 - .4, s: n('mlab') * 6 + 1 }; };
 CO.stay = () => { const s = st(), n = 12 + (s.base ? s.base.mods.filter(m => m.id === 'mlab').length * 12 : 0); s.sci += n; CO.say(`Miesiąc na stacji: dane +${n}`, 'sci'); return n; };
+// eksperyment wykonany na stacji: raz na miesiąc każdy. Zdjęcie nowego miejsca z kopuły: raz na zawsze
+CO.expDone = q => { const s = st(), n = 8; s.exp = (s.exp || 0) + 1; s.sci += n; CO.say(`Eksperyment na stacji: ${q.n}. Dane +${n}`, 'sci'); return n; };
+CO.photo = n => { const s = st(); s.pho = s.pho || []; if (s.pho.includes(n)) return 0; s.pho.push(n); s.sci += 2; return 2; };
 CO.parked = () => st().flights.filter(f => f.snap.v.dk).map(f => { const v = new S.Ves(clone(f.snap.v)); v.ev = []; return v; });
 // --- baza na Księżycu ---
 CO.mb = () => { const s = st(); return s && s.moon ? { mods: s.moon.mods.slice() } : null; };
