@@ -13,7 +13,8 @@ const F = k => s => s.facts[k], L = [
   ['baza', 'Osadnicy', 'Postaw bazę na Księżycu', s => !!s.moon],
   ['mars', 'Czerwona planeta', 'Doleć do Marsa', s => s.facts['mars.f'] || s.facts['mars.o'] || s.facts['mars.l']],
   ['marsl', 'Pierwszy ślad', 'Wyląduj na Marsie', F('mars.l')],
-  ['dalej', 'Daleko od domu', 'Doleć do Jowisza albo dalej', s => Object.keys(s.facts).some(k => /^(jupiter|io|europa|ganymede|callisto|saturn|titan|enceladus|uranus|neptune|triton|pluto)\./.test(k))]];
+  ['dalej', 'Daleko od domu', 'Doleć do Jowisza albo dalej', s => Object.keys(s.facts).some(k => /^(jupiter|io|europa|ganymede|callisto|saturn|titan|enceladus|uranus|neptune|triton|pluto)\./.test(k))],
+  ['atlas', 'Kartograf', 'Odwiedź 25 układów w atlasie', s => (s.uk || []).length >= 25]];
 const M = { L }; let T = 0;
 const ico = (on, col) => `<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7 2h4l2 7H9zM17 2h-4l-2 7h4z" fill="${on ? col : '#4a4d53'}"/><circle cx="12" cy="15" r="6.5" fill="${on ? '#d9a93a' : 'none'}" stroke="${on ? '#8a6414' : '#6a6e75'}" stroke-width="1.5"/></svg>`;
 M.check = s => { const old = s.med, m = s.med = old || {}, now = Date.now(); if (s.real && !s.medR) { s.medR = 1; for (const k in m) m[k] = -Math.abs(m[k]); } const got = L.filter(q => !m[q[0]] && q[3](s)); if (!got.length) return got; for (const q of got) m[q[0]] = old ? now : -now; return got; };

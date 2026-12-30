@@ -72,3 +72,14 @@ node play.js ekran-stery-na-stacji.js 900 600
 CZ=3 node play.js ekran-wnetrze-stacji.js
 node play.js ekran-dokowanie.js 400 800
 ```
+
+## Atlas 50 układów planetarnych
+
+50 prawdziwych układów i 145 planet: mapa gwiazd, planety w ruchu, zbliżenia, widok z powierzchni albo znad chmur, lornetka, porównanie rozmiarów i muzyka orbit. Działa w grze (przycisk w zakładce Lot) i jako osobna strona `uklady.html`.
+
+- `js/uklady-dane.js`: gwiazdy, planety i opisy. Podstawa to Open Exoplanet Catalogue (Hanno Rein, licencja MIT), poprawiona według nowszych publikacji.
+- `js/uklady-gl.js`: grafika planet, gwiazd, dysków i krajobrazów.
+- `js/uklady.js`, `css/uklady.css`: kamera, orbity, panel.
+- Testy: `STRONA=uklady.html node play.js uklady-arkusz.js 440 300` przechodzi wszystkie układy, `node play.js ekran-atlas-w-grze.js` sprawdza atlas w grze.
+
+Orbity, masy i promienie pochodzą z pomiarów, a wartości szacowane są oznaczone. Wygląd planet poza Układem Słonecznym to wizja artystyczna.
